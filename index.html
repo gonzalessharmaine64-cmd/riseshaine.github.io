@@ -1,0 +1,341 @@
+<!doctype html>
+
+<html lang="en">  
+<head>  
+  <meta charset="UTF-8" />  
+  <title>For Lorenz</title>  
+  <meta name="viewport" content="width=device-width,initial-scale=1" />  
+  <style>  
+    /* Page */  
+    body {  
+      margin: 0;  
+      min-height: 100vh;  
+      display: flex;  
+      align-items: center;  
+      justify-content: center;  
+      background: radial-gradient(circle at center, #0d1b2a 0%, #000 80%);  
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;  
+      color: #fff;  
+      text-align: center;  
+      overflow: hidden;  
+    }  /* Stars */  
+.stars {  
+  position: absolute;  
+  width: 100%;  
+  height: 100%;  
+  z-index: 0;  
+  pointer-events: none;  
+}  
+.stars span {  
+  position: absolute;  
+  width: 2px;  
+  height: 2px;  
+  background: white;  
+  border-radius: 50%;  
+  opacity: 0.8;  
+  animation: twinkle 2.2s infinite alternate;  
+  filter: drop-shadow(0 0 4px rgba(255,255,255,0.6));  
+}  
+@keyframes twinkle {  
+  from { opacity: 0.15; transform: scale(0.9); }  
+  to   { opacity: 1;    transform: scale(1.2); }  
+}  
+
+/* Moon */  
+.moon {  
+  position: absolute;  
+  top: 8%;  
+  left: 50%;  
+  transform: translateX(-50%);  
+  width: 120px;  
+  height: 120px;  
+  background: radial-gradient(circle, #fff 35%, #eee 55%, rgba(255,255,255,0) 80%);  
+  border-radius: 50%;  
+  box-shadow: 0 0 80px rgba(255,255,200,0.6);  
+  z-index: 1;  
+  pointer-events: none;  
+}  
+
+/* Shooting stars */  
+.shooting-star {  
+  position: absolute;  
+  width: 3px;  
+  height: 140px;  
+  background: linear-gradient(white, rgba(255,255,255,0));  
+  opacity: 0;  
+  transform: rotate(45deg);  
+  z-index: 1;  
+  pointer-events: none;  
+  animation: shooting 3s linear infinite;  
+}  
+.shooting-star.s2 { animation-delay: 2s; animation-duration: 4s; }  
+.shooting-star.s3 { animation-delay: 4s; animation-duration: 4.5s; }  
+@keyframes shooting {  
+  0%   { opacity: 0; transform: translate(0,0) rotate(45deg) scaleY(0.6); }  
+  5%   { opacity: 1; }  
+  100% { opacity: 0; transform: translate(-700px,700px) rotate(45deg) scaleY(1); }  
+}  
+
+/* Container + cards */  
+.container {  
+  max-width: 640px;  
+  width: calc(100% - 40px);  
+  padding: 20px;  
+  z-index: 2;  
+  position: relative;  
+}  
+
+.card {  
+  display: none;  
+  background: rgba(255,255,255,0.95);  
+  color: #222;  
+  border-radius: 18px;  
+  padding: 28px;  
+  box-shadow: 0 12px 30px rgba(0,0,0,0.35);  
+  opacity: 0;  
+  transform: translateY(18px);  
+  transition: opacity 0.45s ease, transform 0.45s ease;  
+  -webkit-backdrop-filter: blur(4px);  
+  backdrop-filter: blur(4px);  
+}  
+.card.show {  
+  display: block;  
+  opacity: 1;  
+  transform: translateY(0);  
+}  
+.card h1, .card h2 { color: #764ba2; margin: 0 0 10px 0; }  
+
+button {  
+  margin-top: 14px;  
+  padding: 10px 18px;  
+  border: none;  
+  border-radius: 12px;  
+  background: #764ba2;  
+  color: white;  
+  font-size: 15px;  
+  cursor: pointer;  
+  transition: transform 0.15s ease, opacity 0.15s;  
+}  
+button:hover { transform: scale(1.04); }  
+
+.emoji-choices { margin-top: 16px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }  
+.emoji-btn {  
+  font-size: 16px;  
+  padding: 8px 12px;  
+  border: none;  
+  border-radius: 12px;  
+  cursor: pointer;  
+  background: #f1f1f1;  
+  color: #222;  
+  transition: transform 0.14s;  
+}  
+.emoji-btn:hover { transform: scale(1.08); }  
+
+.heart { font-size: 26px; color: #e63946; display:inline-block; animation: beat 1s infinite; }  
+@keyframes beat { 0%,100%{transform:scale(1);} 50%{transform:scale(1.3);} }  
+
+input[type="text"] {  
+  padding: 10px 12px;  
+  width: 80%;  
+  border-radius: 10px;  
+  border: 1px solid #ccc;  
+  margin-bottom: 10px;  
+  font-size: 14px;  
+}  
+
+@media (max-width:420px) {  
+  .emoji-btn { font-size:14px; padding:6px 10px; }  
+  .card { padding: 18px; }  
+}
+
+  </style>  
+</head>  
+<body>  
+  <!-- Background -->  
+  <div class="moon" aria-hidden="true"></div>  
+  <div class="stars" aria-hidden="true">  
+    <span style="top:10%; left:20%; animation-delay:0s;"></span>  
+    <span style="top:30%; left:40%; animation-delay:1s;"></span>  
+    <span style="top:70%; left:10%; animation-delay:0.5s;"></span>  
+    <span style="top:80%; left:60%; animation-delay:1.5s;"></span>  
+    <span style="top:50%; left:90%; animation-delay:0.8s;"></span>  
+    <span style="top:20%; left:75%; animation-delay:2s;"></span>  
+    <span style="top:60%; left:30%; animation-delay:2.5s;"></span>  
+    <span style="top:45%; left:10%; animation-delay:0.6s; width:3px;height:3px;"></span>  
+    <span style="top:15%; left:85%; animation-delay:1.9s; width:3px;height:3px;"></span>  
+  </div>    <div class="shooting-star" style="top:18%; left:78%;"></div>  
+  <div class="shooting-star s2" style="top:40%; left:92%;"></div>  
+  <div class="shooting-star s3" style="top:62%; left:70%;"></div>    <div class="container">  
+    <!-- Step 1 -->  
+    <div class="card" id="tapCard">  
+      <h1>For Lorenz🫶</h1>  
+      <button id="tapRevealBtn">Tap to Reveal</button>  
+    </div>  <!-- Step 2 -->  
+<div class="card" id="messageCard">  
+  <h2>hiii>></h2>  
+  <p>  
+  I made this simula last week pa,cram ko lang siya ginawa kaya di ganon kaganda🥲,actually diko na talaga siya isesend sayo kaso sayang. I've made this para ma express ko mga nararamdaman ko ng isahan,also dun sa may I pwede ka din mag bigay,if gusto mo🙂<br>  
+  </p>  
+  <p>Do you want to continue? "YES PLEASEEE"</p>  
+  <button id="yesBtn">Yes</button>  
+  <button id="noBtn">No</button>  
+</div>  
+
+<!-- Step 3 -->  
+<div class="card" id="errorCard">  
+  <h2>❌ ERROR ❌</h2>  
+  <button id="tryAgainBtn">Try Again 🔄</button>  
+</div>  
+
+<!-- Step 4: Text Reactions -->  
+<div class="card" id="reactionCard">  
+  <h2>"Select 1"</h2>  
+  <div class="emoji-choices" id="reactionChoices">  
+    <button class="emoji-btn" data-reaction="I hate">I hate</button>  
+    <button class="emoji-btn" data-reaction="I miss">I miss</button>  
+    <button class="emoji-btn" data-reaction="I like">I like</button>  
+    <button class="emoji-btn" data-reaction="I love">I love</button>  
+    <button class="emoji-btn" data-reaction="I feel sad">I feel sad</button>  
+    <button class="emoji-btn" data-reaction="I feel happy">I feel happy</button>  
+    <button class="emoji-btn" data-reaction="I wish">I wish</button>  
+  </div>  
+</div>  
+
+<!-- Step 5 -->  
+<div class="card" id="responseCard">  
+  <h2 id="responseTitle"></h2>  
+  <p id="responseText"></p>  
+  <button id="replyBtn">Reply 💌</button>  
+</div>  
+
+<!-- Step 6 -->  
+<div class="card" id="replyBox">  
+  <h2>Your Turn ✍️</h2>  
+  <input type="text" id="replyInput" placeholder="Type your reply here..." />  
+  <br>  
+  <button id="sendBtn">Send</button>  
+  <p id="finalReply" style="margin-top:10px;color:#555;"></p>  
+</div>  
+
+<!-- Step 7 -->  
+<div class="card" id="finalCard">  
+  <h2>I want you to know this!</h2>  
+  <p>  
+    I want you to know na gusto ko na maging clear yung mga bagay, kasi lately I feel na parang binibigyan moko ng mixed signals,and honestly nahihirapan ako doon,o baka binibigayan moko ng silent treatment o baka parang nagiging avoidant ka kasi alam mong may feelings ako sayo?? at marami akong thoughts na isinasantabi kasi baka hindi naman valid na maramdaman ko yun kasi ano ba ako sayo,alam moba kailangan din kita,and at some point, para akong nag hihingi ng attention from you,at ayaw ko naman din na mag mukhang ganon,let's be honest kasi parang nag sasayang lang tayo ng oras,i never chat first to anyone,and right now hindi ko na alam i can feel na hindi worth it yung pag initiate ko kasi parang wala lang sayo,let just be honest<br>  
+  </p>  
+  <button id="nextBtn">Next</button>  
+</div>  
+
+<!-- Step 8 -->  
+<div class="card" id="thankYouCard">  
+  <h2>Thank You</h2>  
+  <p>im sorry na naging honest ako<3 🌙</p>  
+  <div style="display:flex; gap:10px; justify-content:center; margin-top:8px;">  
+    <button id="restartBtn">Restart 🔄</button>  
+    <button id="exitBtn">Exit 🚪</button>  
+  </div>  
+</div>
+
+  </div>    <script>  
+    let lastEmojiBtn = null;  
+  
+    function showCard(id) {  
+      const transitionMs = 450;  
+      const current = document.querySelector('.card.show');  
+      if (current && current.id === id) return;  
+      if (current) {  
+        current.classList.remove('show');  
+        setTimeout(() => { current.style.display = 'none'; }, transitionMs + 20);  
+      }  
+      const target = document.getElementById(id);  
+      if (!target) return;  
+      target.style.display = 'block';  
+      requestAnimationFrame(() => target.classList.add('show'));  
+    }  
+  
+    document.addEventListener('DOMContentLoaded', () => {  
+      showCard('tapCard');  
+  
+      document.getElementById('tapRevealBtn').addEventListener('click', () => showCard('messageCard'));  
+      document.getElementById('yesBtn').addEventListener('click', () => showCard('reactionCard'));  
+      document.getElementById('noBtn').addEventListener('click', () => showCard('errorCard'));  
+      document.getElementById('tryAgainBtn').addEventListener('click', () => showCard('messageCard'));  
+      document.getElementById('replyBtn').addEventListener('click', () => showCard('replyBox'));  
+      document.getElementById('nextBtn').addEventListener('click', () => showCard('thankYouCard'));  
+      document.getElementById('restartBtn').addEventListener('click', () => location.reload());  
+      document.getElementById('exitBtn').addEventListener('click', exitPage);  
+  
+      document.getElementById('reactionChoices').addEventListener('click', (ev) => {  
+        const btn = ev.target.closest('.emoji-btn');  
+        if (!btn) return;  
+        lastEmojiBtn = btn;  
+        showMessageForReaction(btn.dataset.reaction);  
+      });  
+  
+      document.getElementById('sendBtn').addEventListener('click', sendReply);  
+      document.getElementById('replyInput').addEventListener('keydown', (e) => {  
+        if (e.key === 'Enter') { e.preventDefault(); sendReply(); }  
+      });  
+    });  
+  
+    function showMessageForReaction(reaction) {  
+      const title = document.getElementById("responseTitle");  
+      const text = document.getElementById("responseText");  
+  
+      switch (reaction) {  
+        case "I hate":  
+          title.textContent = "I hate";  
+          text.textContent = "Kapag di mo sinasabi kung okay ka o hindi.";  
+          break;  
+        case "I miss":  
+          title.textContent = "I miss";  
+          text.textContent = "I miss nung mga days na nag-uupdate at nag-uusap tayo consistently.";  
+          break;  
+        case "I like":  
+          title.textContent = "I like";  
+          text.textContent = "the way you make me feel na comfortable ka sakin";  
+          break;  
+        case "I love":  
+          title.textContent = "I love";  
+          text.textContent = "I love na nag uusap padin tayo";  
+          break;  
+        case "I feel sad":  
+          title.textContent = "I feel sad";  
+          text.textContent = "kapag di ka okay";  
+          break;  
+        case "I feel happy":  
+          title.textContent = "I feel happy";  
+          text.textContent = "evrytime na gusto mo mag call pero di tayo natutuloy🥲";  
+          break;  
+        case "I wish":  
+          title.textContent = "I wish";  
+          text.textContent = "I hope na malaman mo na worth it ka,at andito lang ako";  
+          break;  
+        default:  
+          title.textContent = "Hey!";  
+          text.textContent = "Thanks for sharing!";  
+      }  
+  
+      showCard('responseCard');  
+    }  
+  
+    function sendReply() {  
+      const replyInput = document.getElementById('replyInput');  
+      const reply = (replyInput.value || '').trim();  
+      if (!reply) return;  
+      document.getElementById('finalReply').textContent = "You replied: " + reply;  
+  
+      setTimeout(() => {  
+        if (lastEmojiBtn && lastEmojiBtn.parentNode) lastEmojiBtn.remove();  
+        const remaining = document.querySelectorAll('.emoji-btn');  
+        showCard(remaining.length > 0 ? 'reactionCard' : 'finalCard');  
+        replyInput.value = '';  
+        document.getElementById('finalReply').textContent = '';  
+      }, 600);  
+    }  
+  
+    function exitPage() {  
+      document.body.innerHTML = "<div style='min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,#0d1b2a 0%, #000 80%);color:white;font-family:Poppins,system-ui'><div style='text-align:center;max-width:600px;padding:20px'><h1 style='margin-bottom:8px'>Goodbye, Lorenz 🌙💜</h1><p style='opacity:0.85'>Thanks for visiting — close the tab when ready.</p></div></div>";  
+    }  
+  </script>  </body>  
+</html>
